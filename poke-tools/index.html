@@ -3280,13 +3280,13 @@ const BER={hp:'ザロクのみ',atk:'ネコブのみ',def:'タポルのみ',spa:
 /* 世代ごとの違い
    cap: 1つの能力の上限（第5世代まで255、第6世代から252）／pw: パワー系の加算量（第3世代はなし、第4〜6世代+4、第7世代以降+8）
    rus: ポケルスの有無（SVは廃止）／fea: ハネの有無（第5世代から）／vit100: ドリンクは100までしか上がらない（第7世代まで）
-   ber4: きのみの第4世代仕様（110より多いと100にする）／horde: 群れバトル（第6世代）／lv100: レベル100は努力値をもらえない（第3・4世代） */
+   ber4: きのみの第4世代仕様（110より多いと100にする）／horde: 群れバトル（第6世代）／sos: 乱入バトル（第7世代。仲間を呼んだあとは努力値が2倍）／lv100: レベル100は努力値をもらえない（第3・4世代） */
 const GENS=[
   {id:3,n:'第3世代（RSE・FRLG）',cap:255,pw:0,rus:1,fea:0,vit100:1,ber4:0,horde:0,lv100:1,note:'パワー系アイテムとハネはありません。戦闘に出たポケモンと「がくしゅうそうち」を持たせたポケモンだけを参加にしてください。'},
   {id:4,n:'第4世代（DPt・HGSS）',cap:255,pw:4,rus:1,fea:0,vit100:1,ber4:1,horde:0,lv100:1,note:'パワー系アイテムは+4です。ハネはありません。戦闘に出たポケモンと「がくしゅうそうち」を持たせたポケモンだけを参加にしてください。'},
   {id:5,n:'第5世代（BW・BW2）',cap:255,pw:4,rus:1,fea:1,vit100:1,ber4:0,horde:0,lv100:0,note:'パワー系アイテムは+4です。戦闘に出たポケモンと「がくしゅうそうち」を持たせたポケモンだけを参加にしてください。'},
   {id:6,n:'第6世代（XY・ORAS）',cap:252,pw:4,rus:1,fea:1,vit100:1,ber4:0,horde:1,lv100:0,note:'パワー系アイテムは+4です。群れバトルは、撃破ボタンの「単体｜群れ」で切りかえます（群れのときは1回押すと5体分）。'},
-  {id:7,n:'第7世代（SM・USUM）',cap:252,pw:8,rus:1,fea:1,vit100:1,ber4:0,horde:0,lv100:0,note:'パワー系アイテムは+8です。'},
+  {id:7,n:'第7世代（SM・USUM）',cap:252,pw:8,rus:1,fea:1,vit100:1,ber4:0,horde:0,sos:1,lv100:0,note:'パワー系アイテムは+8です。乱入バトル（野生のポケモンが仲間を呼んだあと）は、パワー系アイテムの分もふくめて努力値が2倍になります。撃破ボタンの「単体｜乱入」で切りかえます。'},
   {id:8,n:'第8世代（剣盾・BDSP）',cap:252,pw:8,rus:1,fea:1,vit100:0,ber4:0,horde:0,lv100:0,note:'パワー系アイテムは+8です。'},
   {id:9,n:'第9世代（SV）',cap:252,pw:8,rus:0,fea:1,vit100:0,ber4:0,horde:0,lv100:0,note:'パワー系アイテムは+8です。ポケルスはありません。'}];
 const gen=()=>GENS.find(g=>g.id===S.gen)||GENS[GENS.length-1];
@@ -3350,10 +3350,12 @@ const goalOf=(m,k)=>m.goal&&m.goal[k]!=null?m.goal[k]:null;
 const hasGoal=m=>!!(m.goal&&STATS.some(s=>m.goal[s.k]!=null));
 const aimOf=(m,k)=>{const g=goalOf(m,k);return g==null?CAP():Math.min(CAP(),g)};   // 目標がなければ上限まで
 const relStats=()=>STATS.filter(s=>S.targets.some(t=>t.y[s.k]>0));
-function gainOf(m,y){
+// t：撃破対象（第7世代の乱入バトルは2倍。パワー系の分も2倍になる）
+const sosOn=t=>!!(gen().sos&&t&&t.sos!==false);
+function gainOf(m,y,t){
   const it=ITEMS.find(i=>i.id===m.item)||ITEMS[0],g={};
   const pw=gen().pw&&it.s?gen().pw:0;
-  for(const s of STATS)g[s.k]=(y[s.k]*(m.item==='brace'?2:1)+(it.s===s.k?pw:0))*(rusOn(m)?2:1);
+  for(const s of STATS)g[s.k]=(y[s.k]*(m.item==='brace'?2:1)+(it.s===s.k?pw:0))*(rusOn(m)?2:1)*(sosOn(t)?2:1);
   return g;
 }
 function applyGain(m,g){
@@ -3363,7 +3365,7 @@ function applyGain(m,g){
 // 次の1体で目標を超えてしまう能力
 function overs(m,t){
   if(!canGain(m)||!hasGoal(m))return[];
-  const g=gainOf(m,t.y),tot=sum(m.ev),out=[];
+  const g=gainOf(m,t.y,t),tot=sum(m.ev),out=[];
   let room=510-tot;
   for(const s of STATS){
     const a=Math.max(0,Math.min(g[s.k],CAP()-m.ev[s.k],room));room-=a;
@@ -3394,7 +3396,7 @@ function suggestions(m){
   for(const s of relStats()){
     const gl=goalOf(m,s.k);if(gl==null)continue;
     const r=Math.min(gl,CAP())-m.ev[s.k];if(r<=0)continue;
-    const gains=S.targets.map(t=>gainOf(m,t.y)[s.k]).filter(v=>v>0);
+    const gains=S.targets.map(t=>gainOf(m,t.y,t)[s.k]).filter(v=>v>0);
     if(!gains.length||r>=Math.min(...gains))continue; // まだ普通に倒して大丈夫
     const f=rusOn(m)?2:1;let txt='';
     for(const y of [3,2,1]){
@@ -3618,12 +3620,12 @@ function evCurT(){
 // その相手を1体倒すと増える努力値（能力ごと・上限と510を考える）
 function evGainV(m,ct){
   if(!ct||!canGain(m))return null;
-  const x={ev:{...m.ev}},d={};applyGain(x,gainOf(m,ct.t.y));for(const s of STATS)d[s.k]=x.ev[s.k]-m.ev[s.k];return d;
+  const x={ev:{...m.ev}},d={};applyGain(x,gainOf(m,ct.t.y,ct.t));for(const s of STATS)d[s.k]=x.ev[s.k]-m.ev[s.k];return d;
 }
 function evGainN(m,ct){const d=evGainV(m,ct);return d?sum(d):0}
 // その相手だけを倒し続けたとき、増える能力のうち目標を決めたものが目標に届くまでの数
 function evNeed(m,t){
-  const g=gainOf(m,t.y),ks=STATS.filter(s=>g[s.k]>0&&goalOf(m,s.k)!=null&&m.ev[s.k]<aimOf(m,s.k));if(!ks.length)return null; // 目標を決めた能力だけを見る
+  const g=gainOf(m,t.y,t),ks=STATS.filter(s=>g[s.k]>0&&goalOf(m,s.k)!=null&&m.ev[s.k]<aimOf(m,s.k));if(!ks.length)return null; // 目標を決めた能力だけを見る
   const x={ev:{...m.ev}},fin=()=>sum(x.ev)>=510||ks.every(s=>x.ev[s.k]>=aimOf(m,s.k));
   let n=0;
   while(!fin()){const b=sum(x.ev);applyGain(x,g);n++;if(sum(x.ev)===b||n>1000)return null}
@@ -3809,13 +3811,15 @@ const tapsEl=document.getElementById('taps'),countEl=document.getElementById('co
 const warnFor=t=>S.members.some(m=>overs(m,t).length);
 const hordeOn=t=>gen().horde&&t.horde!==false;
 const hordeSeg=(t,cls)=>`<button class="${cls}" type="button" data-id="${t.id}" aria-pressed="${t.horde!==false}" aria-label="${esc(t.name||'未選択')}：群れバトル（5体）と単体を切りかえ。いまは${t.horde!==false?'群れ':'単体'}"><span class="${t.horde!==false?'':'on'}">単体</span><span class="${t.horde!==false?'on':''}">群れ</span></button>`;
+const sosSeg=(t,cls)=>`<button class="${cls}" type="button" data-id="${t.id}" aria-pressed="${t.sos!==false}" aria-label="${esc(t.name||'未選択')}：乱入バトル（努力値2倍）と単体を切りかえ。いまは${t.sos!==false?'乱入':'単体'}"><span class="${t.sos!==false?'':'on'}">単体</span><span class="${t.sos!==false?'on':''}">乱入</span></button>`;
+const modeSeg=(t,cls)=>gen().horde?hordeSeg(t,cls):gen().sos?sosSeg(t,cls):'';
 function renderTaps(){
-  const n=S.targets.length,H=gen().horde;
+  const n=S.targets.length,H=gen().horde||gen().sos;
   tapsEl.style.setProperty('--n',Math.max(1,n));
   tapsEl.innerHTML=n?S.targets.map((t,i)=>`<div class="tapw" style="--bc:${bc(i)}">
     <button class="tap" type="button" data-id="${t.id}" aria-label="${esc(t.name||'未選択')}を倒した">
-      <span class="tn">${esc(t.name||'未選択')}</span><span class="ty">${yText(t.y)}${hordeOn(t)?' ×5体':''}</span>${warnFor(t)?'<span class="tw">目標超過あり</span>':''}
-    </button>${H?hordeSeg(t,'t5'):''}</div>`).join('')
+      <span class="tn">${esc(t.name||'未選択')}</span><span class="ty">${yText(t.y)}${hordeOn(t)?' ×5体':sosOn(t)?' ×2':''}</span>${warnFor(t)?'<span class="tw">目標超過あり</span>':''}
+    </button>${H?modeSeg(t,'t5'):''}</div>`).join('')
     :'<div class="empty">撃破対象を追加するとボタンが出ます</div>';
   renderPad();setBarH();fitNames();
 }
@@ -3855,7 +3859,7 @@ function defeat(id,x,y,times=1){
   const t=S.targets[i];
   pushHist('defeat',t.name||'未選択',t.id,times);
   S.count+=times;t.n+=times;
-  for(let k=0;k<times;k++)for(const m of S.members)if(canGain(m))applyGain(m,gainOf(m,t.y));
+  for(let k=0;k<times;k++)for(const m of S.members)if(canGain(m))applyGain(m,gainOf(m,t.y,t));
   const done=[];
   S.members.forEach(m=>{if(m.on&&goalDone(m)){m.on=false;done.push(m.name)}});
   try{navigator.vibrate&&navigator.vibrate(done.length?[70,60,70,60,70,120,300]:[70,60,70,60,70])}catch(e){}
@@ -3865,7 +3869,7 @@ function defeat(id,x,y,times=1){
   if(done.length){setTimeout(playGoal,700);toast(`${done.join('、')}が目標に届きました。参加をオフにしました`,4500)}
 }
 // 群れ（5体）⇔単体の切りかえ。撃破対象ごと。はじめは群れ
-function hordeToggle(id){const t=S.targets.find(x=>x.id===id);if(!t)return;t.horde=t.horde===false;save();renderTaps()}
+function hordeToggle(id){const t=S.targets.find(x=>x.id===id);if(!t)return;if(gen().sos)t.sos=t.sos===false;else t.horde=t.horde===false;save();renderTaps()}
 tapsEl.addEventListener('click',e=>{
   const b5=e.target.closest('.t5');
   if(b5){hordeToggle(+b5.dataset.id);return}
@@ -3902,11 +3906,11 @@ const pad=document.getElementById('pad'),fsBtn=document.getElementById('fsBtn'),
 let fsOn=false,wake=null;
 function setBarH(){const sb=document.getElementById('shBar');const v=document.body.dataset.view||'ev';const el=v==='ev'?barEl:v==='shiny'?sb:null;document.documentElement.style.setProperty('--barh',(el?el.offsetHeight:0)+'px')}
 function renderPad(){
-  const H=gen().horde;
+  const H=gen().horde||gen().sos;
   pad.innerHTML=S.targets.length?S.targets.map((t,i)=>`<div class="prow" style="--bc:${bc(i)}">
     <button class="pbtn" type="button" data-id="${t.id}" aria-label="${esc(t.name||'未選択')}を倒した">
-      <span class="pno">${i+1}</span><span class="pnm">${esc(t.name||'未選択')}</span><span class="pys">${yText(t.y)}${hordeOn(t)?' ×5体':''}</span>${warnFor(t)?'<span class="tw">目標超過あり</span>':''}
-    </button>${H?hordeSeg(t,'p5'):''}</div>`).join('')
+      <span class="pno">${i+1}</span><span class="pnm">${esc(t.name||'未選択')}</span><span class="pys">${yText(t.y)}${hordeOn(t)?' ×5体':sosOn(t)?' ×2':''}</span>${warnFor(t)?'<span class="tw">目標超過あり</span>':''}
+    </button>${H?modeSeg(t,'p5'):''}</div>`).join('')
     :'<div class="empty">撃破対象を追加するとボタンが出ます</div>';
 }
 function setFs(on){
@@ -8696,7 +8700,7 @@ function renderUiSet(moved){
   document.getElementById('navRst').disabled=S.navOrder.join()===TOOL_KEYS.join();
 }
 function uiApply(moved,focus){save();renderTabs();renderNav();renderUiSet(moved);if(focus){const b=document.querySelector(focus);if(b&&!b.disabled)b.focus()}}
-const APP_VER='2026.11.24c';document.getElementById('appVer').textContent=APP_VER;
+const APP_VER='2026.11.29a';document.getElementById('appVer').textContent=APP_VER;
 const stSheets={tab:'stTabSheet',nav:'stNavSheet',bkx:'stBkSheet',bki:'stBkSheet'};let stOpenEl=null,stRet=null;
 function stOpen(k){const sh=document.getElementById(stSheets[k]);stRet=document.activeElement;
   if(k==='tab'||k==='nav')renderUiSet();

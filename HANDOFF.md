@@ -1,6 +1,6 @@
 # 引き継ぎメモ — ポータル・NER Converter・Poke tools(noctis1008-wq.github.io)
 
-> **最新**: Converter v18 · Poke tools 2026.11.24c(`APP_VER`)· ポータル 2026-10-21 刷新 · NER's topSecret 2026-11-22g · 公開の しかたを 追記 — 最後の記録 2026-11-24(記録したら、この行も書き直す)
+> **最新**: Converter v18 · Poke tools 2026.11.29a(`APP_VER`)· ポータル 2026-10-21 刷新 · NER's topSecret 2026-11-22g · 公開の しかたを 追記 — 最後の記録 2026-11-29(記録したら、この行も書き直す)
 
 ## ⚠️ ルール(3 つのリポジトリ共通。人間も AI も)
 
@@ -103,7 +103,7 @@
 |---|---|---|
 | `/`(`index.html`、画像は `img/`) | ポータル(NER PORTAL SITE) | 2026-10-21 にデザイン刷新 |
 | `/converter/` | NER Converter(金銀クリスタル → 3DS VC 版のセーブ変換) | v18 |
-| `/poke-tools/` | Poke tools の Web 版(個体管理・個体値ジャッジ・図鑑埋め支援〔ポケモンGO も〕・孵化・遺伝ガイド など。出現ずかんは 2026-11-17 に NER's topSecret へ 移した) | 2026.11.24c(`APP_VER`) |
+| `/poke-tools/` | Poke tools の Web 版(個体管理・個体値ジャッジ・図鑑埋め支援〔ポケモンGO も〕・孵化・遺伝ガイド など。出現ずかんは 2026-11-17 に NER's topSecret へ 移した) | 2026.11.29a(`APP_VER`) |
 | `/portal/`・`/privacy.html` | 旧 URL からの転送ページ | — |
 | `/topsecret/` | NER's topSecret(運営者 むけ、`noindex`)。Poke tools と 同じ しくみの 1ページの アプリ(☰メニュー＋下のバー)。ツール: テキストボックス メーカー(`#tb`)・出現ずかん(`#ner`、Poke tools から 移した)・図鑑登録メーカー(`#zk`、中身は `topsecret/zukan/index.html` を iframe で ひらく)・ROM・説明書(`#links`)。部品は `topsecret/src/`、`python3 topsecret/src/build.py` で `topsecret/index.html` を 作る(直接 書きかえない)。出現ずかんの 資料・テストは `topsecret/dev/ner-enc/` | 2026-11-22b |
 | `/textbox-maker/` | `/topsecret/#tb` への 転送ページ | — |
@@ -156,6 +156,11 @@
 ---
 
 ## 作業ログ(新しいものが上)
+
+### 2026-11-29 — Claude(https://claude.ai/code/session_01NCVwVxczMWeQj6Jp7X6Lqn)
+- やったこと: 努力値カウンターの 第7世代(SM・USUM)で、実機の ほうが 2倍 くらい 早く たまる(運営者)。乱入バトル(野生が 仲間を 呼んだ あと)は 努力値が 2倍(パワー系の 分も)なのに 入って いなかった。`GENS` の 第7世代に `sos:1`、`gainOf(m,y,t)` に 撃破対象を 渡して `sosOn(t)` なら ×2。撃破ボタンに 第6世代の「単体｜群れ」と 同じ 形の「単体｜乱入」(`sosSeg`・`modeSeg`、保存は `t.sos`、はじめは 乱入)。ボタンの 下の 行に「×2」。Poke tools 2026.11.29a
+- 確かめたこと: すばやさ+1 の 相手・パワーアンクル・ポケルスで 1体 36(Serebii の 例と 同じ)、単体に すると 18、第6世代は 10 の まま。Playwright 360(ライト)・393(ダーク)で 表示・エラーなし。
+- 次の人へ: なし
 
 ### 2026-11-24 — Claude(https://claude.ai/code/session_01NCVwVxczMWeQj6Jp7X6Lqn)
 - やったこと: GO の 一覧の しるしを「地域限定」から「(地域の 名前)限定」に した(運営者の 指示)。`DX_GO_RCH`(例:アジア限定・北米限定・欧亜豪限定・米州アフリカ限定・NZ周辺限定)。すがたで 地域が ちがう ものは「東西で姿ちがい」「色で地域ちがい」「カットで地域差」など。360px で 切れない ように 8文字 まで に した。地域の しるしは 縮まない(`.dxlv.dxcd.dxrg`)。Poke tools 2026.11.24c
