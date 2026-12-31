@@ -2509,6 +2509,18 @@ body:not(.app) .obsapp{display:none!important}
 #vType .tyreqcs{padding:0 0 8px 52px}
 #vType .tyrnone{font-size:12px;color:var(--muted);font-weight:700;padding:8px 0}
 /* ===== 孵化・遺伝ガイド（egx-） ===== */
+:root{--psx:#c2410c;--psx-p:#c2410c;--psx-s:#4f46e5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--psx:#fb923c;--psx-p:#fb923c;--psx-s:#a5b4fc}}
+:root[data-theme="dark"]{--psx:#fb923c;--psx-p:#fb923c;--psx-s:#a5b4fc}
+/* 物理・特殊（第3世代）：クラス psx-… */
+#vPs .psx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#vPs .psx-c{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px;border-top:4px solid var(--k)}
+#vPs .psx-h{margin:0;font-size:17px;font-weight:800;color:var(--k)}
+#vPs .psx-s{margin:2px 0 10px;font-size:12px;color:var(--muted);line-height:1.4}
+#vPs .psx-l{display:flex;flex-direction:column;gap:6px}
+#vPs .psx-l .tyc{font-size:14px;padding:6px 0;border-radius:9px}
+#vPs .psx-n{margin:14px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+#vPs .psx-n b{color:var(--ink)}
 :root{--egx:#4b55d8;--egx-ink:#fff;--egx-hero:linear-gradient(135deg,#6a74ee 0%,#4b55d8 55%,#3238a8 100%);--egx-okb:#e3e6fb;--egx-okf:#2f39b0;--egx-cdb:#fff0dc;--egx-cdf:#8f4600;--egx-nob:#eceef3;--egx-nof:#5b6482;--egx-good:#1f7a3d;--egx-goodb:#e2f4e7;--egx-bad:#b3261e;--egx-badb:#fde7e5}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--egx:#8d95ff;--egx-ink:#0c0f2e;--egx-hero:linear-gradient(135deg,#5a64e0 0%,#3f48c4 55%,#2a2f8a 100%);--egx-okb:#262c63;--egx-okf:#c6cbff;--egx-cdb:#3a2a14;--egx-cdf:#ffc27a;--egx-nob:#232a45;--egx-nof:#a9b0c9;--egx-good:#8fe0a8;--egx-goodb:#173322;--egx-bad:#ffb4ab;--egx-badb:#3d1a1a}}
 :root[data-theme="dark"]{--egx:#8d95ff;--egx-ink:#0c0f2e;--egx-hero:linear-gradient(135deg,#5a64e0 0%,#3f48c4 55%,#2a2f8a 100%);--egx-okb:#262c63;--egx-okf:#c6cbff;--egx-cdb:#3a2a14;--egx-cdf:#ffc27a;--egx-nob:#232a45;--egx-nof:#a9b0c9;--egx-good:#8fe0a8;--egx-goodb:#173322;--egx-bad:#ffb4ab;--egx-badb:#3d1a1a}
@@ -2917,6 +2929,10 @@ body:not(.app) .obsapp{display:none!important}
     <p class="note">レベル・せいかく・すばやさの努力値を「じぶん」に読み込みます。個体値ジャッジで調べた個体値があれば、それも使います（幅があるときは高いほう）。</p>
     <div class="spx-pl" id="spPickList"></div>
   </div></div>
+</div>
+
+<div class="wrap view" id="vPs" hidden>
+  <div id="psBody"></div>
 </div>
 
 <div class="wrap view" id="vEgg" hidden>
@@ -8662,16 +8678,24 @@ document.getElementById('vEgg').addEventListener('change',e=>{const t=e.target;
 });
 document.getElementById('vEgg').addEventListener('input',e=>{if(e.target.id==='egQ')renderEgPickRes()});
 document.getElementById('egSheet').addEventListener('click',e=>{if(e.target.id==='egSheet')egSheetClose()});
-const VIEWS={ev:{t:'努力値カウンター',el:'vEv'},shiny:{t:'色違い厳選カウンター',el:'vShiny'},ribbon:{t:'リボン管理',el:'vRibbon'},dex:{t:'図鑑埋め支援',el:'vDex'},pb:{t:'ポロック・ポフィン',el:'vPb'},mon:{t:'個体管理',el:'vMon'},iv:{t:'個体値ジャッジ',el:'vIv'},type:{t:'タイプ相性',el:'vType'},spd:{t:'すばやさ比べ',el:'vSpd'},egg:{t:'孵化・遺伝ガイド',el:'vEgg'},settings:{t:'設定',el:'vSettings'}};
+/* ---------- 物理・特殊（第3世代）（2026.12.31a） ----------
+   第1〜3世代は、技のタイプで物理か特殊かが決まる（第4世代から技ごと）。運営者が案A（左右に分ける）を選んだ */
+const PS_P=[0,6,9,7,8,12,11,13,16],PS_S=[1,2,4,3,10,5,14,15];
+function renderPs(){
+  const col=(k,h,sub,L)=>`<section class="psx-c" style="--k:var(${k})"><h2 class="psx-h">${h}</h2><p class="psx-s">${sub}</p><div class="psx-l">${L.map(i=>tyChip(i)).join('')}</div></section>`;
+  document.getElementById('psBody').innerHTML=`<div class="psx-g">${col('--psx-p','物理','こうげき・ぼうぎょで計算',PS_P)}${col('--psx-s','特殊','とくこう・とくぼうで計算',PS_S)}</div>
+  <p class="psx-n">第3世代（ルビー・サファイア・エメラルド・ファイアレッド・リーフグリーン）までは、<b>技のタイプ</b>で物理か特殊かが決まります。たとえば「かみなりパンチ」は でんき なので特殊、「シャドーボール」は ゴースト なので物理です。<br>第4世代（ダイヤモンド・パール）からは、技ごとに決まります。フェアリータイプは第6世代からなので、ここにはありません。</p>`;
+}
+const VIEWS={ps:{t:'物理・特殊（第3世代）',el:'vPs'},ev:{t:'努力値カウンター',el:'vEv'},shiny:{t:'色違い厳選カウンター',el:'vShiny'},ribbon:{t:'リボン管理',el:'vRibbon'},dex:{t:'図鑑埋め支援',el:'vDex'},pb:{t:'ポロック・ポフィン',el:'vPb'},mon:{t:'個体管理',el:'vMon'},iv:{t:'個体値ジャッジ',el:'vIv'},type:{t:'タイプ相性',el:'vType'},spd:{t:'すばやさ比べ',el:'vSpd'},egg:{t:'孵化・遺伝ガイド',el:'vEgg'},settings:{t:'設定',el:'vSettings'}};
 const drawer=document.getElementById('drawer'),menuBtn=document.getElementById('menuBtn');
 /* ---------- 下のタブバー・メニューの並び ---------- */
-const TOOL_KEYS=['ev','shiny','ribbon','dex','pb','mon','iv','type','spd','egg'];
-const TOOL_META={ev:{ab:'EV',c:'--b1',s:'努力値'},shiny:{ab:'色',c:'--sh',s:'色違い'},ribbon:{ab:'リ',c:'--rib',s:'リボン'},dex:{ab:'図',c:'--dx',s:'図鑑'},pb:{ab:'ポ',c:'--pb',s:'ポロック'},mon:{ab:'個',c:'--mon',s:'個体管理'},iv:{ab:'IV',c:'--iv',s:'個体値'},type:{ab:'相',c:'--ty',s:'タイプ相性'},spd:{ab:'速',c:'--spx',s:'すばやさ'},egg:{ab:'卵',c:'--egx',s:'孵化・遺伝'}};
+const TOOL_KEYS=['ev','shiny','ribbon','dex','pb','mon','iv','type','spd','egg','ps'];
+const TOOL_META={ev:{ab:'EV',c:'--b1',s:'努力値'},shiny:{ab:'色',c:'--sh',s:'色違い'},ribbon:{ab:'リ',c:'--rib',s:'リボン'},dex:{ab:'図',c:'--dx',s:'図鑑'},pb:{ab:'ポ',c:'--pb',s:'ポロック'},mon:{ab:'個',c:'--mon',s:'個体管理'},iv:{ab:'IV',c:'--iv',s:'個体値'},type:{ab:'相',c:'--ty',s:'タイプ相性'},spd:{ab:'速',c:'--spx',s:'すばやさ'},egg:{ab:'卵',c:'--egx',s:'孵化・遺伝'},ps:{ab:'物',c:'--psx',s:'物理・特殊'}};
 const TAB_DEF=['dex','ribbon','mon','iv','type'];
 
 function uiFix(a,def,n){const r=[];(Array.isArray(a)?a:[]).forEach(k=>{if(TOOL_KEYS.includes(k)&&!r.includes(k))r.push(k)});[...def,...TOOL_KEYS].forEach(k=>{if(r.length<n&&!r.includes(k))r.push(k)});return r.slice(0,n)}
 function uiNorm(){S.tabs=uiFix(S.tabs,TAB_DEF,5);S.navOrder=uiFix(S.navOrder,TOOL_KEYS,TOOL_KEYS.length)}
-const TOOL_IC={ner:'<path class="f" d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2L15 19.7l-6-2.2-5.5 2.2z"/><path d="M9 4.3v13.2M15 6.5v13.2"/>',egg:'<path class="f" d="M12 3c3.6 0 6.5 5.2 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.2 8.4 3 12 3z"/><path d="M6.2 12.6l2.5 1.7 2.2-2.2 2.3 2.2 2.4-1.7 2.2 1"/>',ev:'<path class="f" d="M5 8.5h2.5v7H5z"/><path class="f" d="M16.5 8.5H19v7h-2.5z"/><path d="M2.5 10.5v3M21.5 10.5v3M7.5 12h9"/><rect x="5" y="7" width="2.5" height="10" rx="1"/><rect x="16.5" y="7" width="2.5" height="10" rx="1"/>',shiny:'<path class="ff" d="M10 3.5c.6 3.6 2 5 5.5 5.6-3.5.6-4.9 2-5.5 5.6-.6-3.6-2-5-5.5-5.6 3.5-.6 4.9-2 5.5-5.6z"/><path class="ff" d="M17.5 13.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/><path d="M5 18.5v2M4 19.5h2"/>',ribbon:'<path class="f" d="M9.3 12.6 7.2 21l2.5-1.4 1.4 2.2 1-7.4z"/><path class="f" d="m14.7 12.6 2.1 8.4-2.5-1.4-1.4 2.2-1-7.4z"/><circle class="f" cx="12" cy="8.6" r="5.6"/><circle cx="12" cy="8.6" r="2.2" class="hole"/>',dex:'<path class="f" d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5z"/><path d="M12 6.5c2-1.5 5-2 8.5-1.5v13.5c-3.5-.5-6.5 0-8.5 1.5z"/><path d="m14.6 12.2 1.7 1.7 2.7-3.3" class="chk"/>',pb:'<path class="f" d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9" class="in"/>',mon:'<path d="M7 4.5h11.5A1.5 1.5 0 0 1 20 6v9.5"/><rect class="f" x="4" y="7.5" width="13" height="12.5" rx="2"/><circle cx="8.6" cy="12" r="1.7" class="in"/><path d="M12 11.3h2.5M7 16.5h7.5" class="in"/>',iv:'<path class="o" d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9z"/><path class="f iw" d="M12.0 5.1 15.7 9.9 18.0 15.4 12.0 15.4 7.1 14.8 9.3 10.5z"/><path class="sp" d="M12 12V4.5M12 12l6.5-3.75M12 12l6.5 3.75M12 12v7.5M12 12l-6.5 3.75M12 12 5.5 8.25"/>',type:'<path d="M14.53 5.05A7.4 7.4 0 0 1 19.33 13.03M16.76 17.67A7.4 7.4 0 0 1 7.44 17.83M4.71 13.28A7.4 7.4 0 0 1 9.23 5.14"/><path class="ar" d="M18.34 15.81L22.15 14.13L18.04 11.66zM5.53 15.59L5.08 19.72L9.28 17.40zM12.13 4.60L8.77 2.14L8.69 6.94z"/>',spd:'<circle class="f" cx="13.5" cy="13.5" r="7"/><path d="M11.5 3.5h4M13.5 3.5v3"/><path d="M13.5 10v3.5l2.3 1.6" class="in"/><path d="M2 10.5h3M1.5 14h3M2.5 17.5h3"/>',settings:'<path class="f" d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-2.9 1.8-1.6v-1.9L4.2 8.4l1.7-2.9 2.3.8 1.6-.9z"/><circle cx="12" cy="12" r="2.6" class="hole"/>',web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5S9.5 5.9 12 3.5z"/>'};
+const TOOL_IC={ps:'<path class="f" d="M12 3.5a8.5 8.5 0 0 0 0 17z"/><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/>',ner:'<path class="f" d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2L15 19.7l-6-2.2-5.5 2.2z"/><path d="M9 4.3v13.2M15 6.5v13.2"/>',egg:'<path class="f" d="M12 3c3.6 0 6.5 5.2 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.2 8.4 3 12 3z"/><path d="M6.2 12.6l2.5 1.7 2.2-2.2 2.3 2.2 2.4-1.7 2.2 1"/>',ev:'<path class="f" d="M5 8.5h2.5v7H5z"/><path class="f" d="M16.5 8.5H19v7h-2.5z"/><path d="M2.5 10.5v3M21.5 10.5v3M7.5 12h9"/><rect x="5" y="7" width="2.5" height="10" rx="1"/><rect x="16.5" y="7" width="2.5" height="10" rx="1"/>',shiny:'<path class="ff" d="M10 3.5c.6 3.6 2 5 5.5 5.6-3.5.6-4.9 2-5.5 5.6-.6-3.6-2-5-5.5-5.6 3.5-.6 4.9-2 5.5-5.6z"/><path class="ff" d="M17.5 13.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/><path d="M5 18.5v2M4 19.5h2"/>',ribbon:'<path class="f" d="M9.3 12.6 7.2 21l2.5-1.4 1.4 2.2 1-7.4z"/><path class="f" d="m14.7 12.6 2.1 8.4-2.5-1.4-1.4 2.2-1-7.4z"/><circle class="f" cx="12" cy="8.6" r="5.6"/><circle cx="12" cy="8.6" r="2.2" class="hole"/>',dex:'<path class="f" d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5z"/><path d="M12 6.5c2-1.5 5-2 8.5-1.5v13.5c-3.5-.5-6.5 0-8.5 1.5z"/><path d="m14.6 12.2 1.7 1.7 2.7-3.3" class="chk"/>',pb:'<path class="f" d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9" class="in"/>',mon:'<path d="M7 4.5h11.5A1.5 1.5 0 0 1 20 6v9.5"/><rect class="f" x="4" y="7.5" width="13" height="12.5" rx="2"/><circle cx="8.6" cy="12" r="1.7" class="in"/><path d="M12 11.3h2.5M7 16.5h7.5" class="in"/>',iv:'<path class="o" d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9z"/><path class="f iw" d="M12.0 5.1 15.7 9.9 18.0 15.4 12.0 15.4 7.1 14.8 9.3 10.5z"/><path class="sp" d="M12 12V4.5M12 12l6.5-3.75M12 12l6.5 3.75M12 12v7.5M12 12l-6.5 3.75M12 12 5.5 8.25"/>',type:'<path d="M14.53 5.05A7.4 7.4 0 0 1 19.33 13.03M16.76 17.67A7.4 7.4 0 0 1 7.44 17.83M4.71 13.28A7.4 7.4 0 0 1 9.23 5.14"/><path class="ar" d="M18.34 15.81L22.15 14.13L18.04 11.66zM5.53 15.59L5.08 19.72L9.28 17.40zM12.13 4.60L8.77 2.14L8.69 6.94z"/>',spd:'<circle class="f" cx="13.5" cy="13.5" r="7"/><path d="M11.5 3.5h4M13.5 3.5v3"/><path d="M13.5 10v3.5l2.3 1.6" class="in"/><path d="M2 10.5h3M1.5 14h3M2.5 17.5h3"/>',settings:'<path class="f" d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-2.9 1.8-1.6v-1.9L4.2 8.4l1.7-2.9 2.3.8 1.6-.9z"/><circle cx="12" cy="12" r="2.6" class="hole"/>',web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5S9.5 5.9 12 3.5z"/>'};
 const niSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TOOL_IC[k]||''}</svg>`;
 const toolNi=k=>`<span class="ni" style="--c:var(${TOOL_META[k].c})" aria-hidden="true">${niSvg(k)}</span>`;
 const UP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -8700,7 +8724,7 @@ function renderUiSet(moved){
   document.getElementById('navRst').disabled=S.navOrder.join()===TOOL_KEYS.join();
 }
 function uiApply(moved,focus){save();renderTabs();renderNav();renderUiSet(moved);if(focus){const b=document.querySelector(focus);if(b&&!b.disabled)b.focus()}}
-const APP_VER='2026.11.29a';document.getElementById('appVer').textContent=APP_VER;
+const APP_VER='2026.12.31a';document.getElementById('appVer').textContent=APP_VER;
 const stSheets={tab:'stTabSheet',nav:'stNavSheet',bkx:'stBkSheet',bki:'stBkSheet'};let stOpenEl=null,stRet=null;
 function stOpen(k){const sh=document.getElementById(stSheets[k]);stRet=document.activeElement;
   if(k==='tab'||k==='nav')renderUiSet();
@@ -8860,6 +8884,7 @@ function setView(v){
   if(v==='iv')renderIv();
   if(v==='spd')renderSpd();else spdPickClose();
   if(v==='egg')renderEgg();else egSheetClose();
+  if(v==='ps')renderPs();
   if(v==='ribbon')renderRb();else document.getElementById('rbInfo').hidden=true;
   if(v==='settings')renderUiSet();else stClose();
   markTabs();
